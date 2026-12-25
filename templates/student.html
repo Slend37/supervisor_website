@@ -1,0 +1,204 @@
+{% extends "base.html" %}
+{% block title %}
+Подбор научного руководителя
+{% endblock %}
+{% block content %}
+    <header class="feed-heading">
+        <div>
+            <h2>
+                ЛЕНТА ВАШИХ ИНТЕРЕСОВ
+            </h2>
+        </div>
+    </header>
+    <div class="student-layout">
+        <section class="feed-column" aria-label="Лента рекомендаций">
+            <div class="feed-intro">
+                <div>
+                    <span class="eyebrow">ПОДБОРКА ДЛЯ ВАС</span>
+                    <h2>
+                        Возможные руководители
+                    </h2>
+                </div>
+                <span class="count-mark">{{ '%02d'|format(recommendations|length) }} найдено</span>
+            </div>
+            {% for item in recommendations %}
+                {% set s=item.supervisor %}
+                {% set d=item.direction_score|float %}
+                {% set k=item.keyword_score|float %}
+                {% set t=item.type_score|float %}
+                {% set a=item.availability_score|float %}
+                <article class="feed-card">
+                    <div class="feed-card-index">
+                        <span>КАНДИДАТ</span><b>{{ '%02d'|format(loop.index) }}</b><i></i>
+                    </div>
+                    <div class="feed-card-main">
+                        <div class="candidate-top">
+                            <div>
+                                <span class="candidate-kicker">{{ s.position }}
+                                {% if s.degree %}
+                                    · {{ s.degree }}
+                                {% endif %}
+                                </span>
+                                <h3>
+                                    {{ s.user.full_name }}
+                                </h3>
+                                <p class="department-line">
+                                    {{ s.department }}
+                                </p>
+                            </div>
+                            <div class="match-score">
+                                <strong>{{ item.score|int if item.score == item.score|int else item.score }}</strong><span>%<br>СОВПАДЕНИЕ</span>
+                            </div>
+                        </div>
+                        <div class="candidate-lower">
+                            <div class="candidate-info">
+                                <p class="bio-snippet">
+                                    {{ s.bio or s.keywords or 'Научный профиль преподавателя.' }}
+                                </p>
+                                <div class="tags">
+                                    {% for direction in s.research_areas %}
+                                        <span>{{ direction.name }}</span>
+                                    {% endfor %}
+                                </div>
+                                <div class="availability-line">
+                                    <span class="availability-dot {% if s.available and s.free_slots>0 %}is-open
+                                {% endif %}
+                                    "></span>
+                                {% if s.available and s.free_slots>0 %}
+                                    Открыт к новым проектам
+                                {% else %}
+                                    Набор временно закрыт
+                                {% endif %}
+                                    <b>{{ s.free_slots }} мест</b>
+                            </div>
+                            <div class="actions">
+                                <a class="text-link" href="{{ url_for('supervisor_profile', supervisor_id=s.id) }}">Изучить профиль <span>↗</span></a>
+                                {% if s.available and s.free_slots>0 %}
+                                    <form method="post" action="{{ url_for('apply', supervisor_id=s.id) }}">
+                                        <button class="btn primary small-btn">Предложить тему <span>↗</span></button>
+                                    </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <figure class="radar-panel">
+                            <figcaption>
+                                <!-- Радар-чарт сделал пока что для теста через ИИ. Буду менять-->
+                                <span>ПРОФИЛЬ СОВПАДЕНИЯ</span><small>4 ФАКТОРА</small> 
+                            </figcaption>
+                                <svg class="radar-chart" viewBox="0 0 220 190" role="img" aria-label="Радар совместимости: интересы {{ d }} процентов, тема {{ k }} процентов, тип работы {{ t }} процентов, доступность {{ a }} процентов"> 
+                                    <g class="radar-grid">
+                                        <polygon points="110,48.5 155.5,94 110,139.5 64.5,94"/>
+                                        <polygon points="110,33 171,94 110,155 49,94"/>
+                                        <polygon points="110,17.5 186.5,94 110,170.5 33.5,94"/>
+                                        <polygon points="110,2 202,94 110,186 18,94"/>
+                                    </g> 
+                                    <g class="radar-axis">
+                                        <path d="M110 94 L110 2 M110 94 L202 94 M110 94 L110 186 M110 94 L18 94"/>
+                                    </g> 
+                                    <polygon class="radar-area" points="110,{{ 94-(d*0.92) }} {{ 110+(k*0.92) }},94 110,{{ 94+(t*0.92) }} {{ 110-(a*0.92) }},94"/> 
+                                    <g class="radar-points">
+                                        <circle cx="110" cy="{{ 94-(d*0.92) }}" r="3"/>
+                                        <circle cx="{{ 110+(k*0.92) }}" cy="94" r="3"/>
+                                        <circle cx="110" cy="{{ 94+(t*0.92) }}" r="3"/>
+                                        <circle cx="{{ 110-(a*0.92) }}" cy="94" r="3"/>
+                                    </g> 
+                                    <g class="radar-labels">
+                                        <text x="110" y="11" text-anchor="middle">ИНТЕРЕСЫ</text>
+                                        <text x="207" y="91" text-anchor="end">ТЕМА</text>
+                                        <text x="110" y="187" text-anchor="middle">ТИП</text>
+                                        <text x="13" y="91" text-anchor="start">ДОСТУП</text>
+                                    </g> 
+                                </svg>
+                            <div class="radar-legend">
+                                <span>Интересы <b>{{ d|int }}%</b></span>
+                                <span>Тема <b>{{ k|int }}%</b></span>
+                                <span>Тип работы <b>{{ t|int }}%</b></span>
+                                <span>Доступность <b>{{ a|int }}%</b></span>
+                            </div>
+                        </figure>
+                    </div>
+                </div>
+            </article>
+        {% else %}
+            <div class="empty-feed">
+                Пока нет доступных рекомендаций. Заполните анкету справа, чтобы начать подбор.
+            </div>
+        {% endfor %}
+        <section class="history-block">
+            <div class="feed-intro">
+                <div>
+                    <span class="eyebrow">ИСТОРИЯ ВЗАИМОДЕЙСТВИЯ</span>
+                    <h2>
+                        Мои заявки
+                    </h2>
+                </div>
+                <span class="count-mark">{{ '%02d'|format(applications|length) }} / всего</span>
+            </div>
+            {% for a in applications %}
+                <article class="history-item">
+                    <div>
+                        <span class="history-date">{{ a.created_at.strftime('%d.%m.%Y') }}</span>
+                        <h3>
+                            {{ a.supervisor.user.full_name }}
+                        </h3>
+                        <p>
+                            {{ a.topic }}
+                        </p>
+                    </div>
+                    <div class="history-status">
+                        <b>{{ a.match_score }}%</b><span class="status">{{ a.status }}</span>
+                    </div>
+                </article>
+            {% else %}
+                <p class="muted">
+                    Отправленные заявки появятся здесь.
+                </p>
+            {% endfor %}
+        </section>
+    </section>
+    <aside class="profile-rail" id="questionnaire">
+        <div class="rail-heading">
+            <span class="eyebrow">ВАШ ПРОФИЛЬ</span>
+        </div>
+        <div class="rail-title">
+            <h2>
+                Настроить поиск
+            </h2>
+            <p>
+                Дайте как можно больше вводных для точного подбора
+            </p>
+        </div>
+        <form method="post" class="questionnaire-form">
+            <label>01 / Направление подготовки<input name="program" value="{{ student.program }}" required></label>
+            <div class="form-row">
+                <label>02 / Курс<input type="number" min="1" max="6" name="course" value="{{ student.course }}"></label><label>03 / Тип работы<select name="work_type">
+                {% for x in ['Курсовая','ВКР','Магистерская','Научный проект'] %}
+                    <option {% if student.work_type==x %}selected{% endif %}>{{ x }}</option>
+                {% endfor %}
+                </select></label>
+            </div>
+            <label>04 / Тема исследования
+                <textarea name="topic" rows="3" placeholder="Сформулируйте исследовательский вопрос…">{{ student.topic }}</textarea>
+            </label> 
+            <label>05 / Ключевые слова<input name="keywords" value="{{ student.keywords }}" placeholder="данные, модели, анализ…"></label> 
+            <label>06 / Формат взаимодействия<select name="preferred_format">
+            {% for x in ['Очно','Онлайн','Гибрид'] %}
+                <option {% if student.preferred_format==x %}selected{% endif %}>{{ x }}</option>
+            {% endfor %}
+            </select></label>
+            <fieldset>
+                <legend>
+                    07 / Научные интересы
+                </legend>
+                <div class="checks">
+                    {% for d in directions %}
+                        <label class="check"><input type="checkbox" name="interests" value="{{ d.id }}" {% if d in student.interests %}checked{% endif %}><span>{{ d.name }}</span></label>
+                    {% endfor %}
+                </div>
+            </fieldset>
+            <button class="btn primary full">Обновить подборку <span>↗</span></button>
+        </form>
+        <div class="rail-footnote">
+    </aside>
+</div>
+{% endblock %}

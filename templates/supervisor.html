@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}
+Кабинет руководителя
+{% endblock %}
+{% block content %}
+    <div class="page-head">
+        <div>
+        <span class="eyebrow">КАБИНЕТ ПРЕПОДАВАТЕЛЯ</span>
+            <h1>
+                Научный профиль
+            </h1>
+            <p>
+                Управляйте направлениями исследований, доступностью и заявками студентов.
+            </p>
+        </div>
+        <div class="statbox">
+            <strong>{{ supervisor.current_students }} / {{ supervisor.max_students }}</strong><span>текущая нагрузка</span><b>{{ supervisor.free_slots }} свободно</b>
+        </div>
+    </div>
+    <div class="two-col">
+        <section class="card">
+            <h2>
+                Редактировать профиль
+            </h2>
+            <form method="post">
+            <label>Ученая степень<input name="degree" value="{{ supervisor.degree }}"></label>
+            <label>Должность<input name="position" value="{{ supervisor.position }}"></label>
+            <label>Кафедра<input name="department" value="{{ supervisor.department }}"></label>
+            <label>О себе<textarea name="bio" rows="3">{{ supervisor.bio }}</textarea></label>
+            <label>Ключевые слова<textarea name="keywords" rows="2">{{ supervisor.keywords }}</textarea></label>
+            <label>Публикации<textarea name="publications" rows="3">{{ supervisor.publications }}</textarea></label>
+            <label>Максимум студентов<input type="number" name="max_students" min="0" max="100" value="{{ supervisor.max_students }}"></label>
+            <label class="check"><input type="checkbox" name="available" {% if supervisor.available %}checked{% endif %}>Готов(а) принимать новые заявки</label>
+            <label>Допустимые типы работ</label>
+                <div class="checks">
+                    {% for x in ['Курсовая','ВКР','Магистерская','Научный проект'] %}
+                        <label class="check"><input type="checkbox" name="work_types" value="{{ x }}" {% if x in supervisor.work_types.split(',') %}checked{% endif %}>{{ x }}</label>
+                    {% endfor %}
+                </div>
+                <label>Формат консультаций</label>
+                <div class="checks">
+                    {% for x in ['Очно','Онлайн','Гибрид'] %}
+                        <label class="check"><input type="checkbox" name="formats" value="{{ x }}" {% if x in supervisor.formats.split(',') %}checked{% endif %}>{{ x }}</label>
+                    {% endfor %}
+                </div>
+                <label>Научные направления</label>
+                <div class="checks">
+                    {% for d in directions %}
+                        <label class="check"><input type="checkbox" name="research_areas" value="{{ d.id }}" {% if d in supervisor.research_areas %}checked{% endif %}>{{ d.name }}</label>
+                    {% endfor %}
+                </div>
+                <button class="btn primary">Сохранить профиль</button>
+            </form>
+        </section>
+        <section>
+            <h2>
+                Входящие заявки
+            </h2>
+            {% for a in applications %}
+                <article class="card application">
+                    <div class="result-top">
+                        <h3>
+                            {{ a.student.user.full_name }}
+                        </h3>
+                        <span class="status">{{ a.status }}</span>
+                    </div>
+                    <p class="muted">
+                        {{ a.student.program }} · {{ a.student.work_type }} · {{ a.student.course }} курс
+                    </p>
+                    <p>
+                    <b>{{ a.topic }}</b>
+                    </p>
+                    <p class="small">
+                        Соответствие: {{ a.match_score }}% · Формат: {{ a.student.preferred_format }}
+                    </p>
+                    {% if a.status=='Новая' %}
+                        <div class="actions">
+                            <form method="post" action="{{ url_for('application_action', application_id=a.id, action='accept') }}">
+                                <button class="btn primary small-btn">Принять</button>
+                            </form>
+                            <form method="post" action="{{ url_for('application_action', application_id=a.id, action='reject') }}">
+                                <button class="btn danger small-btn">Отклонить</button>
+                            </form>
+                        </div>
+                    {% endif %}
+                </article>
+            {% else %}
+                <div class="card">
+                    Новых заявок пока нет.
+                </div>
+            {% endfor %}
+        </section>
+    </div>
+{% endblock %}

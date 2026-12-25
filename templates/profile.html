@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="card profile">
+            <span class="eyebrow">ПРОФИЛЬ РУКОВОДИТЕЛЯ</span>
+        <h1>
+            {{ supervisor.user.full_name }}
+        </h1>
+        <p class="muted">
+            {{ supervisor.degree }} · {{ supervisor.position }} · {{ supervisor.department }}
+        </p>
+        <h3>
+            Научные направления
+        </h3>
+        <div class="tags">
+            {% for d in supervisor.research_areas %}
+                <span>{{ d.name }}</span>
+            {% endfor %}
+        </div>
+        <h3>
+            Исследовательские интересы
+        </h3>
+        <p>
+            {{ supervisor.bio or supervisor.keywords or 'Описание пока не добавлено.' }}
+        </p>
+        <h3>
+            Ключевые слова
+        </h3>
+        <p>
+            {{ supervisor.keywords }}
+        </p>
+        <h3>
+            Публикации
+        </h3>
+        <p class="preline">
+            {{ supervisor.publications or 'Список публикаций пока не добавлен.' }}
+        </p>
+        <p>
+            <b>Свободных мест:</b> {{ supervisor.free_slots }} · <b>Формат:</b> {{ supervisor.formats }}
+        </p>
+        <a class="btn secondary" href="{{ url_for('dashboard') }}">Вернуться в кабинет</a>
+    </div>
+{% endblock %}

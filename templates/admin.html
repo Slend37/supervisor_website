@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}
+Панель администратора
+{% endblock %}
+{% block content %}
+    <div class="page-head">
+        <div>
+            <span class="eyebrow">АДМИНИСТРИРОВАНИЕ</span>
+            <h1>
+                Панель управления
+            </h1>
+            <p>
+                Пользователи, научные направления и распределение нагрузки.
+            </p>
+        </div>
+        <a class="btn primary" href="{{ url_for('export_csv') }}">Экспорт нагрузки CSV ↓</a>
+    </div>
+    <div class="stats">
+        <div class="card">
+            <strong>{{ users|length }}</strong><span>пользователей</span>
+        </div>
+        <div class="card">
+            <strong>{{ students }}</strong><span>студентов</span>
+        </div>
+        <div class="card">
+            <strong>{{ supervisors|length }}</strong><span>руководителей</span>
+        </div>
+        <div class="card">
+            <strong>{{ applications }}</strong><span>заявок</span>
+        </div>
+    </div>
+    <section class="card table-card">
+        <h2>
+            Нагрузка руководителей
+        </h2>
+        <div class="table-wrap">
+            <table>
+                <tr>
+                    <th>
+                        Преподаватель
+                    </th>
+                    <th>
+                        Кафедра
+                    </th>
+                    <th>
+                        Студентов
+                    </th>
+                    <th>
+                        Свободно
+                    </th>
+                    <th>
+                        Доступность
+                    </th>
+                </tr>
+                {% for s in supervisors %}
+                    <tr>
+                        <td>
+                            {{ s.user.full_name }}
+                        </td>
+                        <td>
+                            {{ s.department }}
+                        </td>
+                        <td>
+                            {{ s.current_students }} / {{ s.max_students }}
+                        </td>
+                        <td>
+                            {{ s.free_slots }}
+                        </td>
+                        <td>
+                            {{ 'Да' if s.available else 'Нет' }}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </table>
+        </div>
+    </section>
+    <div class="two-col">
+        <section class="card">
+            <h2>
+                Пользователи
+            </h2>
+            <div class="table-wrap">
+                <table>
+                    <tr>
+                        <th>
+                            ФИО
+                        </th>
+                        <th>
+                            Почта
+                        </th>
+                        <th>
+                            Роль
+                        </th>
+                        <th>
+                        </th>
+                    </tr>
+                    {% for u in users %}
+                        <tr>
+                            <td>
+                                {{ u.full_name }}
+                            </td>
+                            <td>
+                                {{ u.email }}
+                            </td>
+                            <td>
+                                {{ u.role }}
+                            </td>
+                            <td>
+                                {% if u.id != current_user.id %}
+                                    <form method="post" action="{{ url_for('delete_user', user_id=u.id) }}" onsubmit="return confirm('Удалить пользователя?')">
+                                        <button class="link-danger">Удалить</button>
+                                    </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </table>
+            </div>
+        </section>
+        <section class="card">
+            <h2>
+                Справочник направлений
+            </h2>
+            <ul class="direction-list">
+                {% for d in directions %}
+                    <li>
+                        {{ d.name }}
+                    </li>
+                {% endfor %}
+            </ul>
+            <form method="post" action="{{ url_for('add_direction') }}">
+                <label>Новое направление
+                    <input name="name" required maxlength="120">
+                </label>
+                <label>Описание
+                    <input name="description">
+                </label>
+                <button class="btn primary">Добавить направление</button>
+            </form>
+        </section>
+    </div>
+{% endblock %}

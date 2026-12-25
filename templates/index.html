@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}
+Поиск научного руководителя
+{% endblock %}
+{% block content %}
+    <section class="hero editorial-hero">
+        <div>
+            <h1>
+                Подбор научного руководителя
+            </h1>
+            <p>
+                Сопоставляем исследовательские интересы студентов с компетенциями преподавателей и помогаем найти точку профессионального совпадения.
+            </p>
+            <div class="actions">
+                {% if current_user.is_authenticated %}
+                    <a class="btn primary" href="{{ url_for('dashboard') }}">Перейти в личный кабинет <span>↗</span></a>
+                {% else %}
+                    <a class="btn primary" href="{{ url_for('register') }}">Начать подбор <span>↗</span></a>
+                    <a class="text-link" href="{{ url_for('login') }}">Войти</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="hero-card">
+                <span class="hero-card-label">Как это работает?</span>
+            <h3>
+                Подбор по интересам.
+            </h3>
+            <p>
+                Каждая рекомендация складывается из четырёх критериев и показывает, за счёт чего возникло совпадение.
+            </p>
+            <div class="metric">
+                <strong>35%</strong><span>научные интересы</span>
+            </div>
+            <div class="metric">
+                <strong>35%</strong><span>тема и ключевые слова</span>
+            </div>
+            <div class="metric">
+                <strong>15 + 15%</strong><span>тип работы и доступность</span>
+            </div>
+        </div>
+    </section>
+    {% if current_user.is_authenticated %}
+        <p class="home-session">
+            СЕАНС АКТИВЕН · {{ current_user.full_name }} · <a href="{{ url_for('dashboard') }}">Перейти в меню →</a>
+        </p>
+    {% else %}
+        <p class="home-session">
+            ДЕМО-ДОСТУП: admin@demo.ru / admin123 · student1@demo.ru / demo123 · supervisor1@demo.ru / demo123
+        </p>
+    {% endif %}
+{% endblock %}

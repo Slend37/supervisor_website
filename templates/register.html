@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="auth card">
+        <span class="eyebrow">НОВЫЙ АККАУНТ</span>
+        <h1>
+        	Регистрация
+        </h1>
+        <form method="post">
+			<label>ФИО
+				<input name="full_name" required maxlength="160">
+			</label>
+			<label>Электронная почта
+				<input type="email" name="email" required>
+			</label>
+			<label>Пароль
+				<input type="password" name="password" minlength="6" required>
+			</label>
+			<label>Роль
+				<select name="role">
+				<option value="student">Студент</option>
+				<option value="supervisor">Научный руководитель</option></select>
+			</label>
+			<button class="btn primary full">Создать аккаунт</button>
+        </form>
+    </div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+    <div class="auth card">
+        <span class="eyebrow">С ВОЗВРАЩЕНИЕМ</span>
+        <h1>
+            Войти в систему
+        </h1>
+        <form method="post">
+            <label>Электронная почта
+                <input type="email" name="email" required>
+            </label>
+            <label>Пароль
+                <input type="password" name="password" required>
+            </label>
+            <button class="btn primary full">Войти</button>
+        </form>
+        <p class="muted">
+            Нет аккаунта? <a href="{{ url_for('register') }}">Зарегистрироваться</a>
+        </p>
+    </div>
+{% endblock %}
